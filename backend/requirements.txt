@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic[email]
+PyJWT
+bcrypt
+python-multipart
+python-dotenv
+# Only needed if you switch DATABASE_URL to PostgreSQL:
+# psycopg2-binary
