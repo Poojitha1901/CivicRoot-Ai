@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth, DEMO_ACCOUNTS } from '../../hooks/useAuth';
+import { dashboardForRole, useAuth } from '../../hooks/useAuth';
 import { Leaf, AlertCircle } from 'lucide-react';
 
 export default function Login() {
@@ -9,7 +9,11 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, authError } = useAuth();
+
+  useEffect(() => {
+    if (authError) setError(authError);
+  }, [authError]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,65 +21,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      let token = '';
-      let userData = null;
-
-      try {
-        // Attempt strict real backend authentication
-        const formData = new FormData();
-        formData.append('username', email);
-        formData.append('password', password);
-
-        const response = await fetch('http://127.0.0.1:8000/token', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          throw new Error('Invalid email or password.');
-        }
-
-        const data = await response.json();
-        token = data.access_token;
-
-        const userResponse = await fetch('http://127.0.0.1:8000/users/me', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-
-        if (!userResponse.ok) {
-          throw new Error('Failed to retrieve user profile.');
-        }
-
-        userData = await userResponse.json();
-      } catch (backendErr: any) {
-        // ONLY allow fallback if the backend is physically offline (Failed to fetch)
-        // If the backend actively rejected the password (401), we enforce the rejection.
-        if (backendErr.message === 'Failed to fetch') {
-          console.warn('Backend offline. Falling back to secure local validation for preview.');
-          const match = Object.values(DEMO_ACCOUNTS).find(
-            (a) => a.email === email.toLowerCase().trim() && a.password === password
-          );
-          if (!match) throw new Error('Invalid email or password.');
-          
-          token = `offline-jwt-mock-${Date.now()}`;
-          userData = match.user;
-        } else {
-          throw backendErr;
-        }
-      }
-
-      // Process successful login (real or offline preview)
-      login(token, userData);
-
-      if (userData.role === 'admin') {
-        navigate('/admin/dashboard');
-      } else if (userData.role === 'officer') {
-        navigate('/officer/dashboard');
-      } else {
-        navigate('/citizen/dashboard');
-      }
-    } catch (err: any) {
-      setError(err.message || 'Unable to sign in. Please try again.');
+      const user = await login(email, password);
+      navigate(dashboardForRole(user.role));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.');
     } finally {
       setLoading(false);
     }

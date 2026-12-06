@@ -1,7 +1,7 @@
-const API_BASE_URL = 'http://127.0.0.1:8000';
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 export async function fetchApi(endpoint: string, options: RequestInit = {}) {
-  const token = localStorage.getItem('civicroot_token') || localStorage.getItem('token');
+  const token = localStorage.getItem('civicroot_token');
   
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

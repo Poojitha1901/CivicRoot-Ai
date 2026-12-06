@@ -12,4 +12,4 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@civic.local")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Admin@12345")
-FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:3000")
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
